@@ -1,5 +1,6 @@
 import { PencilIcon, PlusIcon, TrashIcon } from '@heroicons/react/24/outline';
 import Link from 'next/link';
+import { deleteInvoice } from '@/app/lib/actions';
 
 export function CreateInvoice() {
   return (
@@ -13,10 +14,13 @@ export function CreateInvoice() {
   );
 }
 
+// 📂 Inside /app/ui/invoices/buttons.tsx
+
 export function UpdateInvoice({ id }: { id: string }) {
   return (
     <Link
-      href="/dashboard/invoices"
+      
+      href={`/dashboard/invoices/${id}/edit`}
       className="rounded-md border p-2 hover:bg-gray-100"
     >
       <PencilIcon className="w-5" />
@@ -24,13 +28,19 @@ export function UpdateInvoice({ id }: { id: string }) {
   );
 }
 
+// app/ui/invoices/buttons.tsx
+
 export function DeleteInvoice({ id }: { id: string }) {
+  // Bind the ID directly to the server action
+  const deleteInvoiceWithId = deleteInvoice.bind(null, id);
+ 
   return (
-    <>
+    // Pass the bound server action directly to the action attribute
+    <form action={deleteInvoiceWithId}>
       <button type="submit" className="rounded-md border p-2 hover:bg-gray-100">
         <span className="sr-only">Delete</span>
         <TrashIcon className="w-5" />
       </button>
-    </>
+    </form>
   );
 }

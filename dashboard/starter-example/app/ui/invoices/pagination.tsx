@@ -4,23 +4,36 @@ import { ArrowLeftIcon, ArrowRightIcon } from '@heroicons/react/24/outline';
 import clsx from 'clsx';
 import Link from 'next/link';
 import { generatePagination } from '@/app/lib/utils';
+import { useSearchParams, usePathname } from 'next/navigation'; // Import the hooks
 
 export default function Pagination({ totalPages }: { totalPages: number }) {
-  // NOTE: Uncomment this code in Chapter 10
+  const searchParams = useSearchParams();
+  const pathname = usePathname();
+  
+  // Read the active page parameter from the URL bar (default to page 1 if missing)
+  const currentPage = Number(searchParams.get('page')) || 1;
 
-  // const allPages = generatePagination(currentPage, totalPages);
+  // Generate the sequence array (e.g., [1, 2, 3, '...', 10])
+  const allPages = generatePagination(currentPage, totalPages);
+
+  // Helper function to build out the new URL string when an arrow or number is clicked
+  const createPageURL = (pageNumber: number | string) => {
+    const params = new URLSearchParams(searchParams);
+    params.set('page', pageNumber.toString());
+    return `${pathname}?${params.toString()}`;
+  };
 
   return (
     <>
-      {/*  NOTE: Uncomment this code in Chapter 10 */}
-
-      {/* <div className="inline-flex">
+      <div className="inline-flex">
+        {/* Previous Page Arrow */}
         <PaginationArrow
           direction="left"
           href={createPageURL(currentPage - 1)}
           isDisabled={currentPage <= 1}
         />
 
+        {/* Individual Page Number Links */}
         <div className="flex -space-x-px">
           {allPages.map((page, index) => {
             let position: 'first' | 'last' | 'single' | 'middle' | undefined;
@@ -42,12 +55,13 @@ export default function Pagination({ totalPages }: { totalPages: number }) {
           })}
         </div>
 
+        {/* Next Page Arrow */}
         <PaginationArrow
           direction="right"
           href={createPageURL(currentPage + 1)}
           isDisabled={currentPage >= totalPages}
         />
-      </div> */}
+      </div>
     </>
   );
 }
